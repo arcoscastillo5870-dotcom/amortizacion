@@ -1,0 +1,823 @@
+:Simulador de Amortización Ecuador:amortizacion_ecuador.html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Amortización Financiera - Ecuador</title>
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para visualizaciones espectaculares -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons para iconos modernos -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <!-- NAVBAR -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-emerald-600 rounded-xl text-white">
+                    <i data-lucide="trending-up" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-xl tracking-tight text-slate-900">EcuAmortiza</span>
+                    <span class="ml-2 px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded-full border border-emerald-200">IVA 15% Ec</span>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center gap-6">
+                <a href="#calculadora" class="text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">Calculadora</a>
+                <a href="#comparador" class="text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">Comparar Sistemas</a>
+                <a href="#educacion" class="text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">Guía Educativa</a>
+            </nav>
+            <div class="flex items-center gap-2 text-xs text-slate-500 font-semibold bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                <i data-lucide="scale" class="w-4 h-4 text-emerald-600"></i>
+                <span>Normativa CFN / Superintendencia de Bancos</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- INTRO HERO & ECUADOR IVA INFO -->
+        <div class="mb-8 p-6 bg-gradient-to-r from-slate-900 to-emerald-950 rounded-2xl text-white shadow-xl relative overflow-hidden">
+            <div class="absolute right-0 top-0 opacity-10 pointer-events-none transform translate-x-12 -translate-y-12">
+                <i data-lucide="coins" class="w-96 h-96"></i>
+            </div>
+            <div class="relative z-10 max-w-3xl">
+                <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">Legislación de Ecuador</span>
+                <h1 class="text-3xl sm:text-4xl font-extrabold mt-3 tracking-tight">Simulador de Amortización con IVA e Interés Compuesto</h1>
+                <p class="mt-3 text-slate-300 leading-relaxed text-sm sm:text-base">
+                    Analiza de forma técnica créditos de consumo, comerciales o microcréditos según las regulaciones ecuatorianas. En Ecuador, los servicios financieros y ciertos cargos de interés están sujetos al <strong>IVA (actualmente del 15% en 2026)</strong>. Con esta herramienta podrás calcular sistemas <strong>Francés</strong>, <strong>Alemán</strong> y <strong>Americano</strong> de forma inmediata.
+                </p>
+            </div>
+        </div>
+
+        <!-- MAIN LAYOUT -->
+        <div id="calculadora" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- CONTROLES DEL SIMULADOR (COL: 4) -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm sticky top-20">
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-6 border-b border-slate-100 pb-3">
+                        <i data-lucide="sliders" class="text-emerald-600 w-5 h-5"></i>
+                        Parámetros del Crédito
+                    </h2>
+                    
+                    <form id="calc-form" class="space-y-5" onsubmit="event.preventDefault(); handleCalculate();">
+                        <!-- MONTO -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5 flex justify-between">
+                                Monto del Crédito (USD)
+                                <span class="text-emerald-600" id="monto-preview">$10,000.00</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-medium">$</span>
+                                <input type="number" id="monto" value="10000" min="500" max="1000000" step="100" 
+                                       class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-all font-medium text-slate-900 outline-none" required>
+                            </div>
+                        </div>
+
+                        <!-- TASA DE INTERÉS -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3">
+                            <div class="flex justify-between items-center">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Tasa de Interés</label>
+                                <div class="flex bg-slate-200 p-0.5 rounded-lg text-xs font-semibold">
+                                    <button type="button" id="btn-tasa-anual" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm" onclick="setTasaType('anual')">Anual</button>
+                                    <button type="button" id="btn-tasa-mensual" class="px-2.5 py-1 rounded-md text-slate-500" onclick="setTasaType('mensual')">Mensual</button>
+                                </div>
+                            </div>
+
+                            <div class="relative">
+                                <input type="number" id="tasa-valor" value="12" min="0.1" max="100" step="0.01"
+                                       class="w-full pr-12 pl-4 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-semibold text-slate-900">
+                                <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 font-bold" id="tasa-suffix">% Anual</span>
+                            </div>
+
+                            <!-- CONVERSOR DE INTERÉS COMPUESTO -->
+                            <div class="pt-2 border-t border-slate-200/60">
+                                <label class="flex items-center justify-between text-xs text-slate-600 cursor-pointer">
+                                    <span class="flex items-center gap-1.5 font-medium">
+                                        <i data-lucide="help-circle" class="w-3.5 h-3.5 text-slate-400" title="Interés compuesto convierte la tasa usando la fórmula matemática exponencial (TEA/TEM) en vez de división simple"></i>
+                                        ¿Usar Interés Compuesto?
+                                    </span>
+                                    <input type="checkbox" id="interes-compuesto" class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4" checked onchange="convertRates()">
+                                </label>
+                                <div class="mt-2 text-xs text-slate-500 flex flex-col gap-1 bg-white p-2 rounded border border-slate-100 font-mono">
+                                    <div class="flex justify-between">
+                                        <span>Tasa Anual (TEA):</span>
+                                        <span id="tea-display" class="font-semibold text-slate-700">12.00%</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Tasa Mensual (TEM):</span>
+                                        <span id="tem-display" class="font-semibold text-slate-700">0.95%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PLAZO -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Plazo</label>
+                                <input type="number" id="plazo" value="12" min="1" max="360"
+                                       class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none font-medium text-slate-900" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Unidad</label>
+                                <select id="plazo-unidad" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none font-medium text-slate-900">
+                                    <option value="meses" selected>Meses</option>
+                                    <option value="anios">Años</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- SISTEMA DE AMORTIZACIÓN -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5 flex items-center justify-between">
+                                Sistema de Amortización
+                                <a href="#educacion" class="text-xs text-emerald-600 hover:underline flex items-center gap-0.5">¿Cuál elegir? <i data-lucide="arrow-up-right" class="w-3 h-3"></i></a>
+                            </label>
+                            <select id="tipo-sistema" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none font-semibold text-slate-900">
+                                <option value="francesa">Francés (Cuota Constante)</option>
+                                <option value="alemana">Alemán (Amortización Constante)</option>
+                                <option value="americana">Americano (Al Vencimiento)</option>
+                            </select>
+                        </div>
+
+                        <!-- IMPUESTO IVA DE ECUADOR -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                                    IVA Ecuador
+                                    <i data-lucide="info" class="w-3.5 h-3.5 text-slate-400" title="En Ecuador, los intereses de créditos comerciales o de consumo de ciertas entidades conllevan IVA. El valor general actual es 15%."></i>
+                                </span>
+                                <span class="text-xs font-bold text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded" id="iva-val-display">15%</span>
+                            </div>
+                            <input type="range" id="iva-porcentaje" min="0" max="20" value="15" class="w-full accent-emerald-600 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="document.getElementById('iva-val-display').innerText = this.value + '%'">
+                            <p class="text-[10px] text-slate-500 mt-1.5">Se aplica directamente sobre los intereses mensuales generados, no sobre el capital.</p>
+                        </div>
+
+                        <!-- ACCIONES -->
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md shadow-emerald-600/20 hover:shadow-emerald-700/30 flex items-center justify-center gap-2">
+                            <i data-lucide="calculator" class="w-5 h-5"></i>
+                            Calcular Tabla
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- RESULTADOS Y DASHBOARD (COL: 8) -->
+            <div class="lg:col-span-8 space-y-6">
+                
+                <!-- KEY METRICS -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Cuota Inicial</span>
+                        <div class="mt-2">
+                            <span class="text-lg md:text-xl font-extrabold text-slate-900" id="metric-cuota-inicial">$0.00</span>
+                            <span class="text-[10px] block text-slate-400">Inc. IVA</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Intereses</span>
+                        <div class="mt-2">
+                            <span class="text-lg md:text-xl font-extrabold text-emerald-600" id="metric-total-interes">$0.00</span>
+                            <span class="text-[10px] block text-slate-400" id="metric-interes-neto">Capital base</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total IVA (15%)</span>
+                        <div class="mt-2">
+                            <span class="text-lg md:text-xl font-extrabold text-amber-600" id="metric-total-iva">$0.00</span>
+                            <span class="text-[10px] block text-slate-400">Recaudado para el Estado</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total a Pagar</span>
+                        <div class="mt-2">
+                            <span class="text-lg md:text-xl font-extrabold text-slate-900" id="metric-total-pagar">$0.00</span>
+                            <span class="text-[10px] block text-slate-400" id="metric-tasa-efectiva">Suma global</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GRÁFICO DE COMPOSICIÓN -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-lg">Evolución del Crédito</h3>
+                            <p class="text-xs text-slate-500">Visualiza la reducción del saldo de capital y la distribución de cuotas.</p>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-semibold">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 block"></span>Amortización</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-400 block"></span>Interés</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 block"></span>IVA</span>
+                        </div>
+                    </div>
+                    <div class="h-64 sm:h-80 w-full">
+                        <canvas id="chart-amortizacion"></canvas>
+                    </div>
+                </div>
+
+                <!-- TABLA DE DETALLE -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                <i data-lucide="table-properties" class="text-emerald-600 w-5 h-5"></i>
+                                Tabla de Amortización Generada
+                            </h3>
+                            <p class="text-xs text-slate-500">Montos expresados en dólares americanos de curso legal en Ecuador.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportToCSV()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar CSV
+                            </button>
+                            <button onclick="window.print()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimir
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200/80">
+                                    <th class="py-3 px-4 text-center">Nº</th>
+                                    <th class="py-3 px-4">Cuota Con IVA</th>
+                                    <th class="py-3 px-4">Amortización (K)</th>
+                                    <th class="py-3 px-4">Interés (I)</th>
+                                    <th class="py-3 px-4">IVA Interés</th>
+                                    <th class="py-3 px-4">Saldo Remanente</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-cuerpo" class="divide-y divide-slate-100 font-medium text-slate-700">
+                                <!-- Filas dinámicas -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- COMPARADOR DE SISTEMAS -->
+        <div id="comparador" class="mt-16 bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
+            <h2 class="text-2xl font-bold text-slate-950 mb-2 flex items-center gap-2">
+                <i data-lucide="arrow-left-right" class="text-emerald-600"></i>
+                Comparativa de los 3 Sistemas de Amortización
+            </h2>
+            <p class="text-slate-600 text-sm mb-6 max-w-4xl">
+                ¿Qué pasa si aplicamos el mismo monto de <span class="font-bold text-emerald-600" id="comparador-monto">$10,000</span> a los tres sistemas de amortización diferentes? A continuación se detalla cómo se comporta la estructura de pago en cada modelo financiero.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Tarjeta Francés -->
+                <div class="border border-slate-150 p-5 rounded-xl bg-slate-50/50 hover:border-emerald-300 transition-all flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">Cuota Fija</span>
+                        <h4 class="font-bold text-lg text-slate-900 mt-3">Sistema Francés</h4>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            Es el sistema más común para créditos personales y de consumo. Pagarás siempre la misma cuota global periódica (excepto por ligeras variaciones en el IVA de interés, el cual disminuye).
+                        </p>
+                    </div>
+                    <ul class="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs font-medium text-slate-700">
+                        <li class="flex justify-between"><span>Cuota Mensual Promedio:</span> <span id="comp-frances-cuota">$0.00</span></li>
+                        <li class="flex justify-between"><span>Intereses Totales:</span> <span id="comp-frances-int">$0.00</span></li>
+                        <li class="flex justify-between"><span>IVA de Intereses:</span> <span id="comp-frances-iva">$0.00</span></li>
+                        <li class="flex justify-between font-bold text-slate-900"><span>Costo Total:</span> <span id="comp-frances-total">$0.00</span></li>
+                    </ul>
+                </div>
+
+                <!-- Tarjeta Alemán -->
+                <div class="border border-slate-150 p-5 rounded-xl bg-slate-50/50 hover:border-emerald-300 transition-all flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">Amortización Fija</span>
+                        <h4 class="font-bold text-lg text-slate-900 mt-3">Sistema Alemán</h4>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            Frecuente en préstamos de vivienda y vehiculares. Se abona siempre una cantidad fija del capital. Las cuotas iniciales son más altas, pero disminuyen rápidamente en el tiempo.
+                        </p>
+                    </div>
+                    <ul class="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs font-medium text-slate-700">
+                        <li class="flex justify-between"><span>Cuota Inicial Máxima:</span> <span id="comp-aleman-cuota">$0.00</span></li>
+                        <li class="flex justify-between"><span>Intereses Totales:</span> <span id="comp-aleman-int">$0.00</span></li>
+                        <li class="flex justify-between"><span>IVA de Intereses:</span> <span id="comp-aleman-iva">$0.00</span></li>
+                        <li class="flex justify-between font-bold text-slate-900"><span>Costo Total:</span> <span id="comp-aleman-total">$0.00</span></li>
+                    </ul>
+                </div>
+
+                <!-- Tarjeta Americano -->
+                <div class="border border-slate-150 p-5 rounded-xl bg-slate-50/50 hover:border-emerald-300 transition-all flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-extrabold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-100">Capital al Vencimiento</span>
+                        <h4 class="font-bold text-lg text-slate-900 mt-3">Sistema Americano</h4>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            Habitual en inversiones o colocación de bonos corporativos. Solo pagas los intereses mensuales e impuestos. La totalidad del capital prestado se devuelve de un solo golpe en la última cuota.
+                        </p>
+                    </div>
+                    <ul class="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs font-medium text-slate-700">
+                        <li class="flex justify-between"><span>Cuotas 1 a N-1:</span> <span id="comp-amer-cuota">$0.00</span></li>
+                        <li class="flex justify-between"><span>Última Cuota N:</span> <span id="comp-amer-ultima">$0.00</span></li>
+                        <li class="flex justify-between"><span>IVA de Intereses:</span> <span id="comp-amer-iva">$0.00</span></li>
+                        <li class="flex justify-between font-bold text-slate-900"><span>Costo Total:</span> <span id="comp-amer-total">$0.00</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN EDUCATIVA -->
+        <div id="educacion" class="mt-16 bg-slate-900 text-white p-8 rounded-3xl relative overflow-hidden">
+            <div class="relative z-10 max-w-5xl">
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-8 flex items-center gap-2">
+                    <i data-lucide="book-open" class="text-emerald-400"></i>
+                    Guía de Educación Financiera del Crédito
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Conceptos Clave -->
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-bold text-emerald-400 text-base mb-1.5 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Interés Simple vs. Compuesto
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                En el <strong>interés simple</strong>, los rendimientos se calculan únicamente sobre el capital inicial. En cambio, en el <strong>interés compuesto</strong>, los intereses devengados se capitalizan constantemente, generando nuevos intereses. Para los créditos en Ecuador, la tasa de interés efectiva anual (TEA) refleja este comportamiento compuesto para calcular de forma justa las tasas mensuales equivalentes.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-emerald-400 text-base mb-1.5 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> ¿Por qué se cobra IVA en créditos de Ecuador?
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Según las directrices del Servicio de Rentas Internas (SRI), el <strong>IVA (15%)</strong> se recarga sobre los intereses de los créditos de consumo de emisores no financieros convencionales, así como en las tarifas y servicios bancarios de seguros de desgravamen o comisiones. No obstante, las entidades financieras están sujetas a un control estricto que requiere transparencia absoluta en los desgloses mensuales de cuotas.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Fórmulas Técnicas -->
+                    <div class="space-y-6 bg-slate-800/40 p-6 rounded-2xl border border-slate-700">
+                        <h4 class="font-bold text-slate-200 text-sm tracking-wide uppercase">Modelos Matemáticos Utilizados</h4>
+                        <div class="space-y-4 text-xs font-mono">
+                            <div class="p-3 bg-slate-900/60 rounded-lg">
+                                <div class="text-emerald-300 font-semibold mb-1">Conversión Interés Compuesto (TEA a TEM):</div>
+                                <code>TEM = (1 + TEA)^(1/12) - 1</code>
+                            </div>
+                            <div class="p-3 bg-slate-900/60 rounded-lg">
+                                <div class="text-emerald-300 font-semibold mb-1">Cálculo de Cuota Constante (Francés):</div>
+                                <code>Cuota = P * ( TEM * (1 + TEM)^N ) / ( (1 + TEM)^N - 1 )</code>
+                            </div>
+                            <div class="p-3 bg-slate-900/60 rounded-lg">
+                                <div class="text-emerald-300 font-semibold mb-1">Aporte de IVA al Período:</div>
+                                <code>IVA_t = Interés_t * 0.15</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 mt-20 py-8 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© 2026 EcuAmortiza. Todos los derechos reservados. Basado en la normativa vigente de la República del Ecuador.</p>
+            <div class="flex items-center gap-4">
+                <a href="#" class="hover:text-emerald-600">Condiciones de Uso</a>
+                <a href="#" class="hover:text-emerald-600">Políticas del SRI</a>
+                <a href="#" class="hover:text-emerald-600">Privacidad</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIC SCRIPTS -->
+    <script>
+        // Inicialización de Lucide Icons
+        lucide.createIcons();
+
+        // Variables de Estado Globales
+        let tasaType = 'anual'; // 'anual' o 'mensual'
+        let chartInstance = null;
+        let globalAmortizationData = [];
+
+        // Elementos del DOM
+        const form = document.getElementById('calc-form');
+        const inputMonto = document.getElementById('monto');
+        const inputTasaValor = document.getElementById('tasa-valor');
+        const inputPlazo = document.getElementById('plazo');
+        const selectPlazoUnidad = document.getElementById('plazo-unidad');
+        const selectTipoSistema = document.getElementById('tipo-sistema');
+        const inputIvaPorcentaje = document.getElementById('iva-porcentaje');
+        const checkboxInteresCompuesto = document.getElementById('interes-compuesto');
+
+        // Función para cambiar el tipo de tasa (Anual / Mensual)
+        function setTasaType(type) {
+            tasaType = type;
+            const btnAnual = document.getElementById('btn-tasa-anual');
+            const btnMensual = document.getElementById('btn-tasa-mensual');
+            const suffix = document.getElementById('tasa-suffix');
+
+            if (type === 'anual') {
+                btnAnual.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm';
+                btnMensual.className = 'px-2.5 py-1 text-slate-500';
+                suffix.innerText = '% Anual';
+                if (inputTasaValor.value > 8) {
+                    // Mantener valores lógicos aproximados al cambiar
+                } else {
+                    inputTasaValor.value = (parseFloat(inputTasaValor.value) * 12).toFixed(2);
+                }
+            } else {
+                btnMensual.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm';
+                btnAnual.className = 'px-2.5 py-1 text-slate-500';
+                suffix.innerText = '% Mensual';
+                if (inputTasaValor.value > 8) {
+                    inputTasaValor.value = (parseFloat(inputTasaValor.value) / 12).toFixed(2);
+                }
+            }
+            convertRates();
+        }
+
+        // Conversor Dinámico de Tasas en UI
+        function convertRates() {
+            const val = parseFloat(inputTasaValor.value) || 0;
+            const compound = checkboxInteresCompuesto.checked;
+            let tea = 0;
+            let tem = 0;
+
+            if (tasaType === 'anual') {
+                tea = val;
+                if (compound) {
+                    // Compuesto: TEM = (1 + TEA)^(1/12) - 1
+                    tem = (Math.pow(1 + (tea / 100), 1 / 12) - 1) * 100;
+                } else {
+                    // Simple: TEM = TEA / 12
+                    tem = tea / 12;
+                }
+            } else {
+                tem = val;
+                if (compound) {
+                    // Compuesto: TEA = (1 + TEM)^12 - 1
+                    tea = (Math.pow(1 + (tem / 100), 12) - 1) * 100;
+                } else {
+                    // Simple: TEA = TEM * 12
+                    tea = tem * 12;
+                }
+            }
+
+            document.getElementById('tea-display').innerText = tea.toFixed(4) + '%';
+            document.getElementById('tem-display').innerText = tem.toFixed(4) + '%';
+
+            return {
+                tea: tea / 100,
+                tem: tem / 100
+            };
+        }
+
+        // Listener en Inputs para Actualizaciones Dinámicas
+        [inputMonto, inputTasaValor, checkboxInteresCompuesto].forEach(el => {
+            el.addEventListener('input', () => {
+                convertRates();
+                document.getElementById('monto-preview').innerText = formatCurrency(parseFloat(inputMonto.value) || 0);
+            });
+        });
+
+        // Formateador de Divisas en Dólares de Ecuador
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD'
+            }).format(val);
+        }
+
+        // Función Principal de Ejecución de Cálculo
+        function handleCalculate() {
+            const P = parseFloat(inputMonto.value) || 0;
+            const rates = convertRates();
+            const r = rates.tem; // Usamos siempre la tasa mensual resultante para la amortización regular
+            
+            let n = parseInt(inputPlazo.value) || 0;
+            if (selectPlazoUnidad.value === 'anios') {
+                n = n * 12;
+            }
+
+            const sistema = selectTipoSistema.value;
+            const ivaRate = (parseFloat(inputIvaPorcentaje.value) || 0) / 100;
+
+            if (P <= 0 || r <= 0 || n <= 0) {
+                return;
+            }
+
+            // Actualizar Monto en Comparador
+            document.getElementById('comparador-monto').innerText = formatCurrency(P);
+
+            // Generar Datos de Amortizaciones para la tabla elegida
+            const schedule = generateSchedule(P, r, n, sistema, ivaRate);
+            globalAmortizationData = schedule;
+
+            // Renderizar Resultados en UI
+            renderDashboard(schedule, sistema, P, r, n, ivaRate);
+            
+            // Renderizar Comparaciones Silenciosamente
+            runSilentComparisons(P, r, n, ivaRate);
+        }
+
+        // Algoritmos de Amortización de los 3 Modelos
+        function generateSchedule(P, r, n, sistema, ivaRate) {
+            const table = [];
+            let balance = P;
+
+            if (sistema === 'francesa') {
+                // Cuota constante del sistema francés tradicional (sin impuestos):
+                // C = P * (r * (1+r)^n) / ((1+r)^n - 1)
+                const cuotaBase = P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+
+                for (let i = 1; i <= n; i++) {
+                    const interes = balance * r;
+                    const iva = interes * ivaRate;
+                    const amortizado = cuotaBase - interes;
+                    const cuotaConIva = cuotaBase + iva; 
+                    balance = balance - amortizado;
+
+                    table.push({
+                        periodo: i,
+                        cuotaConIva: cuotaConIva,
+                        amortizacion: amortizado,
+                        interes: interes,
+                        iva: iva,
+                        saldo: Math.max(0, balance)
+                    });
+                }
+            } else if (sistema === 'alemana') {
+                // Amortización periódica constante:
+                const amortizado = P / n;
+
+                for (let i = 1; i <= n; i++) {
+                    const interes = balance * r;
+                    const iva = interes * ivaRate;
+                    const cuotaConIva = amortizado + interes + iva;
+                    balance = balance - amortizado;
+
+                    table.push({
+                        periodo: i,
+                        cuotaConIva: cuotaConIva,
+                        amortizacion: amortizado,
+                        interes: interes,
+                        iva: iva,
+                        saldo: Math.max(0, balance)
+                    });
+                }
+            } else if (sistema === 'americana') {
+                // Solo se paga intereses periódicamente. Capital al final.
+                for (let i = 1; i <= n; i++) {
+                    const interes = balance * r;
+                    const iva = interes * ivaRate;
+                    const amortizado = (i === n) ? P : 0;
+                    const cuotaConIva = amortizado + interes + iva;
+                    if (i === n) {
+                        balance = 0;
+                    }
+
+                    table.push({
+                        periodo: i,
+                        cuotaConIva: cuotaConIva,
+                        amortizacion: amortizado,
+                        interes: interes,
+                        iva: iva,
+                        saldo: balance
+                    });
+                }
+            }
+
+            return table;
+        }
+
+        // Renderizar la Tabla y Actualizar Métricas
+        function renderDashboard(schedule, sistema, P, r, n, ivaRate) {
+            const tbody = document.getElementById('tabla-cuerpo');
+            tbody.innerHTML = '';
+
+            let totalInteres = 0;
+            let totalIva = 0;
+            let totalPagar = 0;
+
+            // Limpieza de datos acumulativos para gráfico
+            const labels = [];
+            const amortizacionDataset = [];
+            const interesDataset = [];
+            const ivaDataset = [];
+            const saldoDataset = [];
+
+            schedule.forEach(row => {
+                totalInteres += row.interes;
+                totalIva += row.iva;
+                totalPagar += row.cuotaConIva;
+
+                // Dataset de Gráfico
+                labels.push(`P${row.periodo}`);
+                amortizacionDataset.push(row.amortizacion);
+                interesDataset.push(row.interes);
+                ivaDataset.push(row.iva);
+                saldoDataset.push(row.saldo);
+
+                // Agregar Fila en la Tabla HTML
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors border-b border-slate-100";
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-center font-bold text-slate-500">${row.periodo}</td>
+                    <td class="py-3 px-4 font-bold text-slate-900">${formatCurrency(row.cuotaConIva)}</td>
+                    <td class="py-3 px-4 text-emerald-600">${formatCurrency(row.amortizacion)}</td>
+                    <td class="py-3 px-4 text-slate-600">${formatCurrency(row.interes)}</td>
+                    <td class="py-3 px-4 text-amber-600">${formatCurrency(row.iva)}</td>
+                    <td class="py-3 px-4 text-slate-400 font-mono">${formatCurrency(row.saldo)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Actualizar Métricas Superiores
+            document.getElementById('metric-cuota-inicial').innerText = formatCurrency(schedule[0].cuotaConIva);
+            document.getElementById('metric-total-interes').innerText = formatCurrency(totalInteres);
+            document.getElementById('metric-total-iva').innerText = formatCurrency(totalIva);
+            document.getElementById('metric-total-pagar').innerText = formatCurrency(totalPagar);
+
+            // Notas específicas debajo de las métricas
+            document.getElementById('metric-interes-neto').innerText = `Tasa Real Aplicada: ${(r * 100).toFixed(3)}% mes`;
+            document.getElementById('metric-tasa-efectiva').innerText = `Costo Financiero Total`;
+
+            // Dibujar el gráfico usando Chart.js
+            renderChart(labels, amortizacionDataset, interesDataset, ivaDataset, saldoDataset);
+        }
+
+        // Renderizador del Gráfico Integrado
+        function renderChart(labels, amort, int, iva, saldo) {
+            const ctx = document.getElementById('chart-amortizacion').getContext('2d');
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Saldo de Capital',
+                            data: saldo,
+                            type: 'line',
+                            borderColor: '#3b82f6',
+                            borderWidth: 2,
+                            pointRadius: 2,
+                            fill: false,
+                            yAxisID: 'y1'
+                        },
+                        {
+                            label: 'Amortización (Abono K)',
+                            data: amort,
+                            backgroundColor: '#10b981',
+                            stack: 'Stack0',
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Intereses',
+                            data: int,
+                            backgroundColor: '#f87171',
+                            stack: 'Stack0',
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'IVA de Interés',
+                            data: iva,
+                            backgroundColor: '#fbbf24',
+                            stack: 'Stack0',
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Flujo de Cuotas ($)'
+                            },
+                            grid: {
+                                color: 'rgba(226, 232, 240, 0.6)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Balance Pendiente ($)'
+                            },
+                            grid: {
+                                drawOnChartArea: false // Evitar duplicar líneas de grilla
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Correr Comparación Silenciosa para Poblar Panel Comparador
+        function runSilentComparisons(P, r, n, ivaRate) {
+            // Francés
+            const francesSchedule = generateSchedule(P, r, n, 'francesa', ivaRate);
+            let totalIntFr = 0, totalIvaFr = 0, totalPagFr = 0;
+            francesSchedule.forEach(row => {
+                totalIntFr += row.interes;
+                totalIvaFr += row.iva;
+                totalPagFr += row.cuotaConIva;
+            });
+            document.getElementById('comp-frances-cuota').innerText = formatCurrency(francesSchedule[0].cuotaConIva);
+            document.getElementById('comp-frances-int').innerText = formatCurrency(totalIntFr);
+            document.getElementById('comp-frances-iva').innerText = formatCurrency(totalIvaFr);
+            document.getElementById('comp-frances-total').innerText = formatCurrency(totalPagFr);
+
+            // Alemán
+            const alemanSchedule = generateSchedule(P, r, n, 'alemana', ivaRate);
+            let totalIntAl = 0, totalIvaAl = 0, totalPagAl = 0;
+            alemanSchedule.forEach(row => {
+                totalIntAl += row.interes;
+                totalIvaAl += row.iva;
+                totalPagAl += row.cuotaConIva;
+            });
+            document.getElementById('comp-aleman-cuota').innerText = formatCurrency(alemanSchedule[0].cuotaConIva);
+            document.getElementById('comp-aleman-int').innerText = formatCurrency(totalIntAl);
+            document.getElementById('comp-aleman-iva').innerText = formatCurrency(totalIvaAl);
+            document.getElementById('comp-aleman-total').innerText = formatCurrency(totalPagAl);
+
+            // Americano
+            const amerSchedule = generateSchedule(P, r, n, 'americana', ivaRate);
+            let totalIntAm = 0, totalIvaAm = 0, totalPagAm = 0;
+            amerSchedule.forEach(row => {
+                totalIntAm += row.interes;
+                totalIvaAm += row.iva;
+                totalPagAm += row.cuotaConIva;
+            });
+            document.getElementById('comp-amer-cuota').innerText = formatCurrency(amerSchedule[0].cuotaConIva);
+            document.getElementById('comp-amer-ultima').innerText = formatCurrency(amerSchedule[n-1].cuotaConIva);
+            document.getElementById('comp-amer-iva').innerText = formatCurrency(totalIvaAm);
+            document.getElementById('comp-amer-total').innerText = formatCurrency(totalPagAm);
+        }
+
+        // Exportar a Formato CSV para Hojas de Cálculo
+        function exportToCSV() {
+            if (!globalAmortizationData || globalAmortizationData.length === 0) return;
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Periodo,Cuota con IVA,Amortizacion (Capital),Interes,IVA (15%),Saldo Remanente\r\n";
+
+            globalAmortizationData.forEach(row => {
+                csvContent += `${row.periodo},${row.cuotaConIva.toFixed(2)},${row.amortizacion.toFixed(2)},${row.interes.toFixed(2)},${row.iva.toFixed(2)},${row.saldo.toFixed(2)}\r\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Amortizacion_Ec_Monto_${inputMonto.value}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Ejecutar primer cálculo por defecto al cargar página
+        window.onload = function() {
+            convertRates();
+            handleCalculate();
+        }
+    </script>
+</body>
+</html>
